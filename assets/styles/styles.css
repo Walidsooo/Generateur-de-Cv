@@ -1,0 +1,58 @@
+body {
+     background: #f4f7f6; font-family: 'Inter', sans-serif; }
+.form-section {
+     background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+.rubric-header {
+     border-left: 5px solid #0d6efd; padding-left: 12px; color: #0d6efd; margin-bottom: 20px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+#cvPreview {
+     position: sticky; top: 20px; min-height: 842px; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+.preview-label {
+    color: #0d6efd;
+    font-weight: bold;
+    border-bottom: 1px solid #eee;
+    margin-top: 20px;
+    text-transform: uppercase;
+    font-size: 0.8rem; }
+
+.form-container {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.form-container span {
+    display: block;
+    font-size: 0.75rem;
+    visibility: hidden;
+    opacity: 0;
+    transition: 0.3s;
+    color: #dc3545; 
+    margin-top: 4px;
+}
+
+.form-container.error input,
+.form-container.error textarea {
+    border: 1px solid rgba(255, 0, 0, 0.5);
+    color: #dc3545;
+}
+
+.form-container.error span {
+    visibility: visible;
+    opacity: 1;
+}
+
+
+.form-container.success input {
+    border: 1px solid #198754;
+}
+  #cvPreview { padding: 0 !important; overflow: hidden; display: flex; flex-direction: column; background: #fff; min-height: 842px;
+ }
+        .cv-header { padding: 30px; border-bottom: 1px solid #eee; }
+        .cv-body { display: flex; flex-grow: 1; }
+        .cv-sidebar { width: 33%; border-right: 1px solid #eee; padding: 20px; }
+        .cv-section-title { font-weight: bold; text-transform: uppercase; font-size: 0.9rem; color: #666; border-bottom: 2px solid #0d6efd; margin-bottom: 15px; padding-bottom: 5px; margin-top: 20px; }
+        .cv-main { width: 67%; padding: 20px; }
+        .photo-placeholder { width: 80px; height: 80px; background: #f0f0f0; border: 1px dashed #ccc; display: flex; align-items: center; text-align: center; font-size: 0.6rem; color: #999; margin-bottom: 10px; border-radius: 4px; }
+        .cv-item-title { font-weight: bold; font-size: 1.1rem; color: #000; }
+        .cv-item-subtitle { font-weight: 600; color: #333; }
+        .cv-item-date { font-size: 0.8rem; color: #888; margin-bottom: 5px; }
+        .contact-info { font-size: 0.8rem; color: #555; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
