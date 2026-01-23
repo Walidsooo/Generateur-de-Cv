@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("cvForm");
   const preview = document.getElementById("cvPreview");
   const inputsList = [
     "prenom",
@@ -9,203 +8,183 @@ document.addEventListener("DOMContentLoaded", () => {
     "phone",
     "cp",
     "ville",
+    "description",
   ];
 
-  const getContrastYIQ = (hexcolor) => {
-    hexcolor = hexcolor.replace("#", "");
-    const r = parseInt(hexcolor.substr(0, 2), 16);
-    const g = parseInt(hexcolor.substr(2, 2), 16);
-    const b = parseInt(hexcolor.substr(4, 2), 16);
-    return (r * 299 + g * 587 + b * 114) / 1000;
-  };
+  document
+    .getElementById("input-photo")
+    .addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById("preview-photo-img").src = e.target.result;
+          document.getElementById("preview-photo-container").style.display =
+            "block";
+        };
+        reader.readAsDataURL(file);
+      }
+    });
 
-  const errorDisplay = (id, valid) => {
-    const container = document.getElementById(id + "-container");
-    if (container) {
-      container.classList.toggle("error", !valid);
-      container.classList.toggle("success", valid);
-    }
-  };
+  const themeBtn = document.getElementById("theme-toggle");
+  themeBtn.addEventListener("click", () => {
+    const html = document.documentElement;
+    const currentTheme = html.getAttribute("data-theme");
+    const newTheme = currentTheme === "light" ? "dark" : "light";
+    html.setAttribute("data-theme", newTheme);
+    themeBtn.textContent = newTheme === "light" ? "Mode Sombre" : "Mode Clair";
+  });
 
   const validateField = (id, value) => {
     const el = document.getElementById(`input-${id}`);
     if (!el) return true;
     let isValid = el.checkValidity();
-    // BLOCAGE MANUEL STRICT (Chiffres/Symboles dans les noms)
     if (id === "prenom" || id === "nom") {
-      if (/[0-9]/.test(value) || /[!@#$%^&*(),.?":{}|<>]/.test(value))
+      if (/[0-9]/.test(value) || /[!@#$%^&*(),.?":{}|<>]/.test(value)) {
         isValid = false;
+      }
     }
-    errorDisplay(id, isValid);
+
+    const container = document.getElementById(id + "-container");
+    if (container) {
+      container.classList.toggle("error", !isValid);
+    }
     return isValid;
-  };
-
-  const updateGlobalTheme = () => {
-    const layout = document.getElementById("input-layout").value;
-    const font = document.getElementById("input-font").value;
-    const color = document.getElementById("input-color").value;
-
-    preview.className = `${layout} ${font} shadow-lg`;
-    const brightness = getContrastYIQ(color);
-    const textColor = brightness < 128 ? "#ffffff" : "#333333";
-
-    if (layout === "layout-sidebar") {
-      const sidebar = document.getElementById("sidebar-preview");
-      sidebar.style.backgroundColor = color;
-      sidebar.style.color = textColor;
-      document.getElementById("cv-header-area").style.backgroundColor = "#fff";
-      document.getElementById("cv-header-area").style.color = "#333";
-    } else if (layout === "layout-header") {
-      const header = document.getElementById("cv-header-area");
-      header.style.backgroundColor = color;
-      header.style.color = textColor;
-      document.getElementById("sidebar-preview").style.backgroundColor = "#fff";
-      document.getElementById("sidebar-preview").style.color = "#333";
-    } else {
-      preview
-        .querySelectorAll(".cv-section-title")
-        .forEach((el) => (el.style.borderBottomColor = color));
-      document.getElementById("cv-header-area").style.backgroundColor = "#fff";
-      document.getElementById("sidebar-preview").style.backgroundColor = "#fff";
-      document.getElementById("cv-header-area").style.color = "#333";
-    }
   };
 
   const refreshPreview = () => {
     const pre = document.getElementById("input-prenom").value;
     const nom = document.getElementById("input-nom").value;
     document.getElementById("preview-nom-complet").textContent =
-      pre || nom ? `${pre} ${nom}`.toUpperCase() : "VOTRE NOM";
+      pre || nom ? `${pre} ${nom}`.toUpperCase() : "NOM PRÉNOM";
     document.getElementById("preview-titre-header").textContent =
-      document.getElementById("input-titre").value;
+      document.getElementById("input-titre").value || "TITRE DU POSTE";
     document.getElementById("preview-email").textContent =
       document.getElementById("input-email").value;
     document.getElementById("preview-phone").textContent =
       document.getElementById("input-phone").value;
+    document.getElementById("preview-description").textContent =
+      document.getElementById("input-description").value;
     const loc =
       document.getElementById("input-cp").value +
       " " +
       document.getElementById("input-ville").value;
     document.getElementById("preview-location").textContent = loc.trim();
-    updateGlobalTheme();
+    const layout = document.getElementById("input-layout").value;
+    const font = document.getElementById("input-font").value;
+    const color = document.getElementById("input-color").value;
+    document.documentElement.style.setProperty("--primary", color);
+    preview.className = `${layout} ${font}`;
   };
 
   inputsList.forEach((id) => {
     const el = document.getElementById(`input-${id}`);
-    if (el)
-      el.addEventListener("input", (e) => {
-        validateField(id, e.target.value);
+    if (el) {
+      el.addEventListener("input", () => {
+        validateField(id, el.value);
         refreshPreview();
       });
-  });
-
-  ["input-layout", "input-font", "input-color"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", updateGlobalTheme);
+    }
   });
 
   document
-    .getElementById("input-photo")
-    .addEventListener("change", function () {
-      if (this.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = document.getElementById("preview-photo");
-          img.src = e.target.result;
-          img.style.display = "block";
-          document.getElementById("preview-photo-text").style.display = "none";
-        };
-        reader.readAsDataURL(this.files[0]);
-      }
+    .getElementById("input-font")
+    .addEventListener("input", refreshPreview);
+  document.querySelectorAll(".layout-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document
+        .querySelectorAll(".layout-btn")
+        .forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("input-layout").value = btn.dataset.layout;
+      refreshPreview();
     });
+  });
 
-  form.addEventListener("submit", (e) => {
-    let isFormValid = true;
-    inputsList.forEach((id) => {
-      if (!validateField(id, document.getElementById(`input-${id}`).value))
-        isFormValid = false;
+  document.querySelectorAll(".color-dot:not(.custom)").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      document
+        .querySelectorAll(".color-dot")
+        .forEach((d) => d.classList.remove("active"));
+      dot.classList.add("active");
+      document.getElementById("input-color").value = dot.dataset.color;
+      refreshPreview();
     });
-    if (!isFormValid) {
-      e.preventDefault();
-      alert("Veuillez corriger les erreurs avant la génération.");
-    }
+  });
+
+  document.getElementById("input-color").addEventListener("input", (e) => {
+    const customDot = document.getElementById("custom-color-dot");
+    customDot.style.background = e.target.value;
+    customDot.querySelector("span").style.display = "none";
+    refreshPreview();
   });
 });
 
 function updateListPreviews() {
-  // --- EXPÉRIENCES (Fix des dates) ---
   const expList = document.getElementById("preview-experience-list");
   expList.innerHTML = "";
   document.querySelectorAll(".experience-entry").forEach((div) => {
     const poste = div.querySelector('[name="exp_poste[]"]').value;
     const ent = div.querySelector('[name="exp_entreprise[]"]').value;
-    const debut = div.querySelector('[name="exp_debut[]"]').value;
+    const deb = div.querySelector('[name="exp_debut[]"]').value;
     const fin = div.querySelector('[name="exp_fin[]"]').value;
+    const missionsText = div.querySelector("textarea").value;
+
     if (poste || ent) {
-      expList.innerHTML += `
-                <div class="mb-4">
-                    <div class="cv-item-title">${poste}</div>
-                    <div class="cv-item-subtitle">${ent}</div>
-                    <div class="cv-item-date">${debut} ${
-        fin ? "- " + fin : ""
-      }</div>
-                    <ul class="small ps-3 text-muted">${div
-                      .querySelector("textarea")
-                      .value.split("\n")
-                      .filter((m) => m.trim() !== "")
-                      .map((m) => `<li>${m}</li>`)
-                      .join("")}</ul>
-                </div>`;
+      const missionsHtml = missionsText
+        .split("\n")
+        .filter((m) => m.trim() !== "")
+        .map((m) => `<li>${m}</li>`)
+        .join("");
+      expList.innerHTML += `<div class="preview-item"><div class="cv-item-title">${poste}</div><div class="cv-item-subtitle">${ent}</div><div class="cv-item-date">${deb} ${
+        fin ? "— " + fin : ""
+      }</div><ul class="cv-item-missions">${missionsHtml}</ul></div>`;
     }
   });
 
-  // --- FORMATIONS (Fix des dates et variable ecole) ---
   const eduList = document.getElementById("preview-education-list");
   eduList.innerHTML = "";
   document.querySelectorAll(".formation-entry").forEach((div) => {
     const ecole = div.querySelector('[name="form_etablissement[]"]').value;
-    const diplome = div.querySelector('[name="form_diplome[]"]').value;
-    const debut = div.querySelector('[name="form_debut[]"]').value;
+    const dip = div.querySelector('[name="form_diplome[]"]').value;
+    const deb = div.querySelector('[name="form_debut[]"]').value;
     const fin = div.querySelector('[name="form_fin[]"]').value;
-    if (ecole || diplome) {
-      eduList.innerHTML += `
-                <div class="mb-3">
-                    <div class="fw-bold" style="font-size: 0.9rem;">${ecole}</div>
-                    <div class="small opacity-75">${diplome}</div>
-                    <div class="opacity-50" style="font-size: 0.75rem;">${debut} ${
-        fin ? "- " + fin : ""
-      }</div>
-                </div>`;
+    if (ecole || dip) {
+      eduList.innerHTML += `<div class="preview-item"><div class="cv-item-title" style="font-size:0.95rem;">${ecole}</div><div class="cv-item-subtitle" style="font-size:0.85rem;">${dip}</div><div class="cv-item-date">${deb} ${
+        fin ? "— " + fin : ""
+      }</div></div>`;
     }
   });
 
-  // --- COMPÉTENCES ---
   const skillList = document.getElementById("preview-skills-list");
   skillList.innerHTML = "";
   document.querySelectorAll(".skill-entry").forEach((div) => {
     const nom = div.querySelector('[name="comp_nom[]"]').value;
-    const niv = div.querySelector("select").value;
-    if (nom)
-      skillList.innerHTML += `<div class="small opacity-75">• ${nom} (${niv})</div>`;
+    const niv = div.querySelector('[name="comp_niveau[]"]').value;
+    if (nom) {
+      skillList.innerHTML += `<span class="skill-pill">${nom} <span class="skill-level">(${niv})</span></span>`;
+    }
   });
 }
 
 function createDynamicInput(containerId, type) {
   const container = document.getElementById(containerId);
   const div = document.createElement("div");
-  div.className = `${type}-entry p-3 mb-3 bg-white border rounded shadow-sm form-container`;
+  div.className = `${type}-entry`;
+  div.style.padding = "15px 0";
+  div.style.borderBottom = "1px solid var(--border)";
   if (type === "experience") {
-    div.innerHTML = `<input type="text" name="exp_poste[]" class="form-control mb-2 fw-bold" placeholder="Poste" required><input type="text" name="exp_entreprise[]" class="form-control mb-2" placeholder="Entreprise" required><div class="row g-2 mb-2"><div class="col"><input type="text" name="exp_debut[]" class="form-control" placeholder="Début" required></div><div class="col"><input type="text" name="exp_fin[]" class="form-control" placeholder="Fin"></div></div><textarea name="exp_missions[]" class="form-control mb-2" placeholder="Missions..." rows="3" required></textarea><div class="text-end border-top pt-2"><button type="button" class="btn btn-sm btn-outline-danger remove-btn">Supprimer</button></div>`;
+    div.innerHTML = `<input type="text" name="exp_poste[]" placeholder="Poste" style="margin-bottom:8px; font-weight:bold;"><input type="text" name="exp_entreprise[]" placeholder="Entreprise" style="margin-bottom:8px;"><div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;"><input type="text" name="exp_debut[]" placeholder="Début"><input type="text" name="exp_fin[]" placeholder="Fin"></div><textarea name="exp_missions[]" placeholder="Missions..." rows="3"></textarea><button type="button" class="btn-remove">Supprimer</button>`;
   } else if (type === "formation") {
-    div.innerHTML = `<input type="text" name="form_etablissement[]" class="form-control mb-2 fw-bold" placeholder="Établissement / Organisme" required><input type="text" name="form_diplome[]" class="form-control mb-2" placeholder="Diplôme" required><div class="row g-2 mb-2"><div class="col"><input type="text" name="form_debut[]" class="form-control" placeholder="Début" required></div><div class="col"><input type="text" name="form_fin[]" class="form-control" placeholder="Fin"></div></div><div class="text-end border-top pt-2"><button type="button" class="btn btn-sm btn-outline-danger remove-btn">Supprimer</button></div>`;
+    div.innerHTML = `<input type="text" name="form_etablissement[]" placeholder="École" style="margin-bottom:8px; font-weight:bold;"><input type="text" name="form_diplome[]" placeholder="Diplôme" style="margin-bottom:8px;"><div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;"><input type="text" name="form_debut[]" placeholder="Début"><input type="text" name="form_fin[]" placeholder="Fin"></div><button type="button" class="btn-remove">Supprimer</button>`;
   } else if (type === "skill") {
-    div.innerHTML = `<div class="row g-2 align-items-center mb-2"><div class="col-7"><input type="text" name="comp_nom[]" class="form-control" placeholder="Compétence" required></div><div class="col-5"><select name="comp_niveau[]" class="form-select"><option>Débutant</option><option>Intermédiaire</option><option>Avancé</option><option>Expert</option></select></div></div><div class="text-end border-top pt-2"><button type="button" class="btn btn-sm btn-outline-danger remove-btn">Supprimer</button></div>`;
+    div.innerHTML = `<div style="display:grid; grid-template-columns:2fr 1fr; gap:10px; margin-bottom:8px;"><input type="text" name="comp_nom[]" placeholder="Compétence"><select name="comp_niveau[]"><option value="Débutant">Débutant</option><option value="Intermédiaire">Intermédiaire</option><option value="Expert">Expert</option></select></div><button type="button" class="btn-remove">Supprimer</button>`;
   }
-  div.querySelector(".remove-btn").onclick = () => {
+  div.querySelector(".btn-remove").onclick = () => {
     div.remove();
     updateListPreviews();
   };
   container.appendChild(div);
-  // On attache l'écouteur sur TOUS les champs du nouveau bloc
   div
     .querySelectorAll("input, textarea, select")
     .forEach((el) => el.addEventListener("input", updateListPreviews));

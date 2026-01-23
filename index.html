@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Éditeur de CV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/styles.css">
+    <meta
+        name="description"
+        content="Vous retrouverez ici un générateur de CV, qui vous permettra donc de crée votre CV personalisé" />
+</head>
+
+<body>
+
+    <div class="editor-layout">
+        <aside class="form-panel">
+            <header style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
+                <h1 style="font-size: 1.2rem; font-weight: 900; color: var(--primary); margin: 0;">Générer votre CV</h1>
+                <button type="button" class="btn-theme" id="theme-toggle">Mode Sombre</button>
+            </header>
+
+            <form id="cvForm" action="export.php" method="POST" enctype="multipart/form-data" novalidate>
+
+                <div class="bento-card">
+                    <span class="section-title">Design & Thématiques</span>
+                    <label class="label">Structure du CV</label>
+                    <div class="layout-selector mb-4">
+                        <div class="layout-btn active" data-layout="layout-sidebar">
+                            <div style="height:30px; background:#eee; border-radius:3px; display:flex;">
+                                <div style="width:30%; background:var(--primary); height:100%;"></div>
+                            </div>
+                            <span>Sidebar</span>
+                        </div>
+                        <div class="layout-btn" data-layout="layout-minimal">
+                            <div style="height:30px; background:#eee; border-radius:3px; border-top:5px solid var(--primary);"></div>
+                            <span>Minimal</span>
+                        </div>
+                        <div class="layout-btn" data-layout="layout-header">
+                            <div style="height:30px; background:var(--primary); border-radius:3px;"></div>
+                            <span>Banner</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="theme_layout" id="input-layout" value="layout-sidebar">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                        <div class="input-group">
+                            <label class="label">Style Typo</label>
+                            <select name="theme_font" id="input-font">
+                                <option value="font-modern">Inter</option>
+                                <option value="font-classic">Georgia</option>
+                                <option value="font-sleek">Verdana</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label class="label">Couleur</label>
+                            <div class="color-presets">
+                                <div class="color-dot active" style="background:#6366f1" data-color="#6366f1"></div>
+                                <div class="color-dot" style="background:#2563eb" data-color="#2563eb"></div>
+                                <div class="color-dot" style="background:#059669" data-color="#059669"></div>
+                                <div class="color-dot custom" id="custom-color-dot"><span>+</span><input type="color" name="theme_color" id="input-color" value="#6366f1"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bento-card">
+                    <span class="section-title">Identité Visuelle</span>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="form-container" id="prenom-container">
+                            <label class="label">Prénom</label>
+                            <input type="text" name="prenom" id="input-prenom" required pattern="^[A-Za-zÀ-ÖØ-öø-ÿ]{2,}([ '-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$">
+                            <span>Prénom invalide</span>
+                        </div>
+                        <div class="form-container" id="nom-container">
+                            <label class="label">Nom</label>
+                            <input type="text" name="nom" id="input-nom" required pattern="^[A-Za-zÀ-ÖØ-öø-ÿ]{2,}([ '-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$">
+                            <span>Nom invalide</span>
+                        </div>
+                    </div>
+                    <div class="form-container" id="titre-container" style="margin-top:12px;">
+                        <label class="label">Titre professionnel</label>
+                        <input type="text" name="titre" id="input-titre" required>
+                    </div>
+                    <div class="form-container" style="margin-top:12px;">
+                        <label class="label">Photo de profil (Cover)</label>
+                        <input type="file" name="photo" id="input-photo" accept="image/*">
+                    </div>
+                    <div class="form-container" style="margin-top:12px;">
+                        <label class="label">Résumé / Accroche</label>
+                        <textarea name="description" id="input-description" rows="3"></textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top:12px;">
+                        <div class="form-container" id="email-container">
+                            <label class="label">Email</label>
+                            <input type="email" name="email" id="input-email" required pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$">
+                        </div>
+                        <div class="form-container" id="phone-container">
+                            <label class="label">Téléphone</label>
+                            <input type="tel" name="telephone" id="input-phone" required pattern="^(?:(?:\+|00)33|0)[1-9]\d{8}$">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin-top:12px;">
+                        <div class="form-container" id="cp-container">
+                            <label class="label">CP</label>
+                            <input type="text" name="cp" id="input-cp" required pattern="^\d{5}$">
+                        </div>
+                        <div class="form-container" id="ville-container">
+                            <label class="label">Ville</label>
+                            <input type="text" name="ville" id="input-ville" required>
+                        </div>
+                    </div>
+                </div>
+
+                <details>
+                    <summary>💼 Expériences</summary>
+                    <div style="padding:15px;">
+                        <div id="experienceContainer"></div><button type="button" class="btn-add" onclick="createDynamicInput('experienceContainer', 'experience')">+ Ajouter poste</button>
+                    </div>
+                </details>
+                <details>
+                    <summary>🎓 Formations</summary>
+                    <div style="padding:15px;">
+                        <div id="educationContainer"></div><button type="button" class="btn-add" onclick="createDynamicInput('educationContainer', 'formation')">+ Ajouter diplôme</button>
+                    </div>
+                </details>
+                <details>
+                    <summary>⚡ Compétences</summary>
+                    <div style="padding:15px;">
+                        <div id="skillContainer"></div><button type="button" class="btn-add" onclick="createDynamicInput('skillContainer', 'skill')">+ Ajouter skill</button>
+                    </div>
+                </details>
+                
+                <button class="Download-button">
+                    <svg
+                        viewBox="0 0 640 512"
+                        width="20"
+                        height="16"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            fill="white"
+                            d="M144 480C64.5 480 0 415.5 0 336c0-62.8 40.2-116.2 96.2-135.9c-.1-2.7-.2-5.4-.2-8.1c0-88.4 71.6-160 160-160c59.3 0 111 32.2 138.7 80.2C409.9 102 428.3 96 448 96c53 0 96 43 96 96c0 12.2-2.3 23.8-6.4 34.6C596 238.4 640 290.1 640 352c0 70.7-57.3 128-128 128H144zm79-167l80 80c9.4 9.4 24.6 9.4 33.9 0l80-80c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-39 39V184c0-13.3-10.7-24-24-24s-24 10.7-24 24V318.1l-39-39c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9z"></path>
+                    </svg>
+                    <span>Download</span>
+                </button>
+
+            </form>
+        </aside>
+
+        <main class="preview-panel">
+            <div id="cvPreview" class="layout-sidebar font-modern">
+                <header id="cv-header-area">
+                    <div id="preview-photo-container"><img id="preview-photo-img" src="" alt=""></div>
+                    <div style="flex-grow: 1;">
+                        <h1 id="preview-nom-complet">NOM PRÉNOM</h1>
+                        <div id="preview-titre-header">TITRE DU POSTE</div>
+                        <div id="preview-description"></div>
+                        <div id="preview-contact-area" style="margin-top:25px; display:flex; gap:15px; font-size:0.8rem; font-weight:bold; color:#999; text-transform:uppercase;">
+                            <span id="preview-email"></span><span id="preview-phone"></span><span id="preview-location"></span>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="cv-grid">
+                    <aside>
+                        <div class="cv-section-header">Formation</div>
+                        <div id="preview-education-list"></div>
+                        <div class="cv-section-header" style="margin-top:30px;">Compétences</div>
+                        <div id="preview-skills-list" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                    </aside>
+                    <section>
+                        <div class="cv-section-header">Expériences</div>
+                        <div id="preview-experience-list"></div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/script.js"></script>
+</body>
+
+</html>

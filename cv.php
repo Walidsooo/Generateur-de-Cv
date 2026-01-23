@@ -89,7 +89,7 @@
     <div class="header">
         <table style="width: 100%;">
             <tr>
-                <?php if ($photoBase64): ?><td style="width: 70px;"><img src="<?= $photoBase64 ?>" style="width: 70px; height: 70px; border-radius: 4px;"></td><?php endif; ?>
+                <?php if (!empty($photoBase64)): ?><td style="width: 70px;"><img src="<?= $photoBase64 ?>" style="width: 70px; height: 70px; border-radius: 4px;"></td><?php endif; ?>
                 <td style="padding-left: 20px;">
                     <div style="font-size: 24px; font-weight: bold;"><?= $prenom ?> <?= $nom ?></div>
                     <div style="font-size: 12px; font-weight: bold; opacity: 0.8;"><?= $titre ?></div>
